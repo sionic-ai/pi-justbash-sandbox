@@ -1,4 +1,5 @@
 import path from "node:path";
+import { SandboxEscapeError } from "./errors.js";
 
 /**
  * Translate a caller-supplied path into the virtual path that ReadWriteFs
@@ -47,9 +48,5 @@ function normalizeVirtualPath(target: string): string {
 }
 
 function throwSandboxEscape(root: string, target: string): never {
-  const err = new Error(
-    `path ${JSON.stringify(target)} escapes sandbox root ${JSON.stringify(root)}`,
-  ) as Error & { code?: string };
-  err.code = "SANDBOX_ESCAPE";
-  throw err;
+  throw new SandboxEscapeError(root, target);
 }
