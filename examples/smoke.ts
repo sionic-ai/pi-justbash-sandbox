@@ -53,8 +53,8 @@ async function main(): Promise<void> {
   const write = tools.get("write");
   const read = tools.get("read");
   const grep = tools.get("grep");
-  if (!bash || !write || !read || !grep) {
-    throw new Error("expected bash/write/read/grep to be registered");
+  if (!bash || !write || !read) {
+    throw new Error("expected bash/write/read to be registered");
   }
 
   const entries = await import("node:fs").then((m) =>
@@ -96,7 +96,7 @@ async function main(): Promise<void> {
   const bashChunks: string[] = [];
   await bash.execute(
     "smoke-bash",
-    { command: "echo sandboxed; ls" },
+    { command: "echo sandboxed; grep pi hello.txt" },
     undefined,
     (partial: unknown) => {
       const content = (partial as { content?: unknown[] } | undefined)?.content;
@@ -115,13 +115,8 @@ async function main(): Promise<void> {
     ctx,
   );
 
-  // 4) confirm grep is blocked.
-  let grepBlocked = false;
-  try {
-    await grep.execute("smoke-grep", { pattern: "x" }, undefined, undefined, ctx);
-  } catch {
-    grepBlocked = true;
-  }
+  // 4) confirm grep is not registered as a separate host-touching tool.
+  const grepToolNotRegistered = grep === undefined;
 
   // Teardown.
   await handlers.get("session_shutdown")?.({}, ctx);
@@ -133,7 +128,8 @@ async function main(): Promise<void> {
       ok: readText.includes("hello from pi-justbash-sandbox"),
     },
     { name: "bash adapter streamed output", ok: bashChunks.join("").includes("sandboxed") },
-    { name: "grep tool blocked", ok: grepBlocked },
+    { name: "sandboxed bash can run grep", ok: bashChunks.join("").includes("hello") },
+    { name: "host grep tool not registered", ok: grepToolNotRegistered },
     { name: "session shutdown removed root", ok: !existsSync(root) },
   ];
   const ok = rows.every((r) => r.ok);
