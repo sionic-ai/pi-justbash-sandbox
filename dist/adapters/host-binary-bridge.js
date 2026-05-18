@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { defineCommand, latin1FromBytes } from "just-bash";
+import { defineCommand } from "just-bash";
 import { Redactor } from "../security/redactor.js";
 import { isSecretEnvName } from "../security/secret-env.js";
 /**
@@ -71,7 +71,7 @@ function buildBridgeCommand(name, passThrough, redactor, classifierOptions) {
         const stderrChunks = [];
         child.stdout?.on("data", (data) => stdoutChunks.push(data));
         child.stderr?.on("data", (data) => stderrChunks.push(data));
-        const stdinBytes = Buffer.from(latin1FromBytes(ctx.stdin), "latin1");
+        const stdinBytes = Buffer.from(stdinBytesToLatin1(ctx.stdin), "latin1");
         if (stdinBytes.length > 0) {
             child.stdin?.write(stdinBytes);
         }
@@ -88,5 +88,10 @@ function buildBridgeCommand(name, passThrough, redactor, classifierOptions) {
             exitCode,
         };
     });
+}
+function stdinBytesToLatin1(stdin) {
+    // just-bash carries pipe bytes as a latin1-backed JS string at runtime. Keep
+    // that byte-for-byte view here because host binaries expect raw stdin bytes.
+    return String(stdin);
 }
 //# sourceMappingURL=host-binary-bridge.js.map
