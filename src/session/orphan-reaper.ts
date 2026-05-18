@@ -32,7 +32,7 @@ export async function reapOrphans(options: ReapOrphansOptions): Promise<string[]
   try {
     entries = await readdir(baseDir);
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+    if (hasErrorCode(err, "ENOENT")) {
       return [];
     }
     throw err;
@@ -64,4 +64,8 @@ export async function reapOrphans(options: ReapOrphansOptions): Promise<string[]
   );
 
   return removed;
+}
+
+function hasErrorCode(error: unknown, code: string): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
 }
