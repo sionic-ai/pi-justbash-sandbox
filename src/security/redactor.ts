@@ -92,6 +92,7 @@ export class Redactor {
       }
     }
     out = redactNameValueForms(out, this.#classifierOptions, this.#marker);
+    if (!out.includes("\x1b")) return out;
     if (!this.#anyValueStillVisible(out)) return out;
     let stripped = stripAnsi(out);
     for (const value of this.#orderedValues) {
@@ -157,6 +158,7 @@ function redactNameValueForms(
   classifierOptions: SecretEnvClassifierOptions,
   marker: string,
 ): string {
+  if (!text.includes("=")) return text;
   return text.replace(NAME_VALUE_PATTERN, (match, name: string) => {
     if (!isSecretEnvName(name, classifierOptions)) return match;
     return `${name}=${marker}`;

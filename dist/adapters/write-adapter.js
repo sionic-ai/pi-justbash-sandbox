@@ -1,6 +1,6 @@
-import path from "node:path";
 import { toVirtualPath } from "../fs/sandbox-paths.js";
 import { Redactor } from "../security/redactor.js";
+import { writeSandboxFile } from "./file-operations.js";
 /**
  * pi-mono {@link WriteOperations} implementation that writes through the
  * sandbox `ReadWriteFs`. `writeFile()` auto-creates missing parent
@@ -9,26 +9,20 @@ import { Redactor } from "../security/redactor.js";
  * route through the sandbox gate.
  */
 export class WriteAdapter {
-    #fs;
-    #root;
-    #redactor;
+    #file;
     constructor(options) {
-        this.#fs = options.fs;
-        this.#root = options.root;
-        this.#redactor = options.redactor ?? Redactor.noop();
+        this.#file = {
+            fs: options.fs,
+            root: options.root,
+            redactor: options.redactor ?? Redactor.noop(),
+        };
     }
     async writeFile(absolutePath, content) {
-        const virtualPath = toVirtualPath(this.#root, absolutePath);
-        const parent = path.posix.dirname(virtualPath);
-        if (parent !== "" && parent !== "/" && parent !== ".") {
-            await this.#fs.mkdir(parent, { recursive: true });
-        }
-        const redacted = this.#redactor.isNoop() ? content : this.#redactor.redact(content);
-        await this.#fs.writeFile(virtualPath, redacted);
+        await writeSandboxFile(this.#file, absolutePath, content);
     }
     async mkdir(dir) {
-        const virtualPath = toVirtualPath(this.#root, dir);
-        await this.#fs.mkdir(virtualPath, { recursive: true });
+        const virtualPath = toVirtualPath(this.#file.root, dir);
+        await this.#file.fs.mkdir(virtualPath, { recursive: true });
     }
 }
 //# sourceMappingURL=write-adapter.js.map

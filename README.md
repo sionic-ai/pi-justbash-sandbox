@@ -14,8 +14,9 @@ the host, deterministic cleanup on exit — this extension:
 - Replaces `bash` with a `just-bash` sandbox running inside a per-session
   root directory (`ReadWriteFs` with `allowSymlinks: false`).
 - Replaces `read` / `write` / `edit` so they only touch the sandbox root.
-- **Disables `grep`** at both the tool layer and the `tool_call` gate — use
-  `bash grep` inside the sandbox instead.
+- Leaves pi's host `grep` tool unregistered by this extension; use
+  `bash grep` inside the sandbox so file-content search runs through
+  `just-bash` and the session `ReadWriteFs`.
 - Creates and cleans up the sandbox root on every `session_start` /
   `session_shutdown`, on `session_before_switch` and `session_before_fork`,
   and on `SIGINT` / `SIGTERM` / `SIGHUP`.
@@ -178,7 +179,7 @@ are comfortable granting.
 | `read`  | Reads through `ReadWriteFs.readFileBuffer`; image MIME detection covers PNG, JPEG, GIF, and WebP via their magic bytes. |
 | `write` | Writes through `ReadWriteFs.writeFile` after auto-creating the virtual parent chain. |
 | `edit`  | Shares the sandbox fs with `read` + `write`, so pi's diff always applies to the exact bytes it just read. |
-| `grep`  | **Disabled.** `grep` is registered as a same-named stub that throws a sandbox notice, and a `tool_call` handler returns `{ block: true, reason }` so lingering grep calls from other extensions are rejected too. |
+| `grep`  | Not registered as a separate tool by this extension. Use `grep` through sandboxed `bash` (for example `bash` command `grep pattern file`) so it runs inside `ReadWriteFs`. |
 | `ls`, `find` | Left untouched — pi's defaults still operate on the host cwd. |
 
 ### Troubleshooting

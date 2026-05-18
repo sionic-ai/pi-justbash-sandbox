@@ -1,3 +1,10 @@
+import type {
+  createBashToolDefinition,
+  createEditToolDefinition,
+  createReadToolDefinition,
+  createWriteToolDefinition,
+} from "@mariozechner/pi-coding-agent";
+
 /**
  * Shape of the four tool-definition factory functions this extension
  * needs to bind sandboxed `bash`/`read`/`write`/`edit` tools.
@@ -12,12 +19,8 @@
  * `register-tools.js` contains no import of host-specific modules.
  */
 export interface ToolFactories {
-  // biome-ignore lint/suspicious/noExplicitAny: factory signatures vary slightly between host forks; structural typing is intentional
-  readonly createBashToolDefinition: (...args: any[]) => unknown;
-  // biome-ignore lint/suspicious/noExplicitAny: see note above
-  readonly createReadToolDefinition: (...args: any[]) => unknown;
-  // biome-ignore lint/suspicious/noExplicitAny: see note above
-  readonly createWriteToolDefinition: (...args: any[]) => unknown;
-  // biome-ignore lint/suspicious/noExplicitAny: see note above
-  readonly createEditToolDefinition: (...args: any[]) => unknown;
+  readonly createBashToolDefinition: typeof createBashToolDefinition;
+  readonly createReadToolDefinition: typeof createReadToolDefinition;
+  readonly createWriteToolDefinition: typeof createWriteToolDefinition;
+  readonly createEditToolDefinition: typeof createEditToolDefinition;
 }

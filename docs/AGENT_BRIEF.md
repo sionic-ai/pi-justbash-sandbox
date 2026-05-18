@@ -73,8 +73,7 @@ pi-justbash-sandbox/
 │   │   ├── write-adapter.ts     # WriteOperations impl
 │   │   └── edit-adapter.ts
 │   ├── tools/
-│   │   ├── register-tools.ts    # binds adapters via pi-mono factories
-│   │   └── disable-grep.ts
+│   │   └── register-tools.ts    # binds adapters via pi-mono factories
 │   └── config/
 │       ├── options.ts           # zod or typebox schema for flags
 │       └── defaults.ts
@@ -85,7 +84,6 @@ pi-justbash-sandbox/
     │   ├── adapters.read.test.ts
     │   ├── adapters.write.test.ts
     │   ├── adapters.edit.test.ts
-    │   ├── disable-grep.test.ts
     │   └── orphan-reaper.test.ts
     └── integration/
         ├── extension-bootstrap.test.ts
@@ -139,12 +137,10 @@ For each slice below, emit the failing test commit first, then the impl commit.
 7. `test(adapter.edit): read-then-write via edit tool works`
    `feat(adapter.edit): implement EditAdapter`
 
-### Phase D — Tool registration + grep disablement
+### Phase D — Tool registration
 
 1. `test(tools): extension registers replacement bash/read/write/edit`
    `feat(tools): implement register-tools`
-2. `test(tools): grep tool returns isError with sandbox notice`
-   `feat(tools): implement disable-grep (tool + tool_call block)`
 
 ### Phase E — Lifecycle wiring
 
