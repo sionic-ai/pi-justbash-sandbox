@@ -1,4 +1,5 @@
 import path from "node:path";
+import { SandboxEscapeError } from "./errors.js";
 /**
  * Translate a caller-supplied path into the virtual path that ReadWriteFs
  * expects. ReadWriteFs mounts the sandbox root at the virtual `/`, so a
@@ -39,8 +40,6 @@ function normalizeVirtualPath(target) {
     return normalized.endsWith("/") ? normalized.slice(0, -1) : normalized;
 }
 function throwSandboxEscape(root, target) {
-    const err = new Error(`path ${JSON.stringify(target)} escapes sandbox root ${JSON.stringify(root)}`);
-    err.code = "SANDBOX_ESCAPE";
-    throw err;
+    throw new SandboxEscapeError(root, target);
 }
 //# sourceMappingURL=sandbox-paths.js.map

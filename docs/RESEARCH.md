@@ -18,7 +18,7 @@ Required behaviour for the MVP:
 | `read`          | Delegates to a sandboxed `ReadOperations` that reads through `ReadWriteFs`. |
 | `write`         | Delegates to a sandboxed `WriteOperations` that writes through `ReadWriteFs`. |
 | `edit`          | Delegates through the same `ReadWriteFs` (reuses read + write). |
-| `grep`          | **Disabled.** The extension must unregister / block this tool. |
+| `grep`          | Not registered by this extension; use `grep` through sandboxed `bash`. |
 | `ls`, `find`    | Out of MVP scope — leave pi defaults unless a consumer opts in. |
 
 Per-session filesystem isolation + cleanup is explicitly in scope:
@@ -65,11 +65,9 @@ listed explicitly in `settings.json` `extensions` / `packages` arrays
   with `defaultActiveToolNames = ["read", "bash", "edit", "write"]`, and the
   session runtime merges extension tools on top. Registering `bash`,
   `read`, `write`, `edit` from the extension therefore **shadows the built-ins**.
-- `grep` is listed in `allTools` but is not in the default active set; still,
-  we must make sure it cannot be re-enabled by settings. The safe pattern is
-  to register a `grep` tool that returns an error telling the caller "grep is
-  disabled in the sandbox" and to not include `grep` in any default toolset
-  we recommend.
+- `grep` is listed in `allTools` but is not in the default active set. This
+  package does not register a standalone `grep` tool; file-content search is
+  expected to run as `grep` inside the sandboxed `bash` tool.
 - There is **no public `unregisterTool` / `replace: true` flag**. The pattern
   used by the official SSH example (`examples/extensions/ssh.ts`) is exactly
   "register a same-named tool that wraps an inner implementation"; we adopt
@@ -107,12 +105,10 @@ sandbox root.
 ### 2.5 Commands / flags we expose
 
 - `pi.registerFlag("sandbox-root", { type: "string" })` — override base dir.
-- `pi.registerFlag("sandbox-allow-network", { type: "boolean", default: false })`.
+- `pi.registerFlag("sandbox-network-allowed-urls", { type: "string" })` — comma-separated URL prefixes that sandboxed curl/html fetch commands may access.
 - `pi.registerFlag("sandbox-max-file-size-mb", { type: "string" })` (parsed as int).
-- `pi.registerCommand("sandbox:status", ...)` — print current session's
-  sandbox root + usage to `ctx.ui.notify`.
-- `pi.registerCommand("sandbox:reset", ...)` — wipe and recreate the
-  current session's root (uses `ctx.waitForIdle`).
+- Redaction, env stripping, host-binary bridge, and flat-mode flags are
+  documented in `README.md` and resolved in `src/extension-factory.ts`.
 
 ## 3. just-bash surface (verified against published tarball)
 
@@ -195,7 +191,7 @@ pi-mono session
         │     read  → createReadTool(cwd, { operations: ReadAdapter(sandbox) })
         │     write → createWriteTool(cwd, { operations: WriteAdapter(sandbox) })
         │     edit  → createEditTool(cwd, { operations: EditAdapter(sandbox) })
-        │     grep  → (disabled — registerTool returning error)
+        │     grep  → not registered; use sandboxed bash grep
         │
         ├─► Lifecycle
         │     session_start           → ensure sandbox dir, register session
@@ -240,17 +236,12 @@ return { exitCode: out.exitCode ?? 0 };
 - Fallback: on Windows EBUSY, retry once after 100ms.
 - Orphan reaper runs once at factory init.
 
-### 4.4 grep disablement
+### 4.4 grep policy
 
-Two-stage disablement:
-
-1. Register a `grep` tool that returns `isError: true` with the message
-   `"grep is disabled by @sionic-ai/pi-justbash-sandbox; use bash grep inside the sandbox"`.
-2. Additionally emit a `tool_call` handler that hard-blocks `grep`:
-   `{ block: true, reason: "grep is disabled in sandbox" }`.
-
-Defense in depth covers the case where another extension registers `grep`
-first (then our `registerTool` would lose the race — but the blocker wins).
+The extension does not register a standalone `grep` tool. When grep-style
+search is needed, call it from the sandboxed `bash` tool so execution stays
+inside the `ReadWriteFs` root and output still passes through the bash
+adapter's redaction path.
 
 ## 5. Tool list decisions (MVP vs later)
 
@@ -260,7 +251,7 @@ first (then our `registerTool` would lose the race — but the blocker wins).
 | read | replace    | delegate to `ReadWriteFs.readFile` + image MIME detection (buf 1KB) |
 | write | replace   | delegate to `ReadWriteFs.writeFile` + `mkdir -p` parent |
 | edit | replace    | uses read+write adapters; fine-grained diff handled by pi |
-| grep | disable    | hard block via `tool_call` + error-returning replacement |
+| grep | leave unregistered | use sandboxed `bash grep` for file-content search |
 | ls, find | leave  | pi defaults still operate on host cwd until we decide otherwise |
 
 Documented so a future PR can flip `ls`/`find` to sandbox-aware adapters.

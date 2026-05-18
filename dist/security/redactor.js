@@ -67,6 +67,8 @@ export class Redactor {
             }
         }
         out = redactNameValueForms(out, this.#classifierOptions, this.#marker);
+        if (!out.includes("\x1b"))
+            return out;
         if (!this.#anyValueStillVisible(out))
             return out;
         let stripped = stripAnsi(out);
@@ -128,6 +130,8 @@ function stripAnsi(text) {
  */
 const NAME_VALUE_PATTERN = /\b([A-Z][A-Z0-9_]*)=(?:"((?:\\.|[^"\\\n])*)"|'([^'\n]*)'|([^\s\n;&|)`'"}\]]*))/g;
 function redactNameValueForms(text, classifierOptions, marker) {
+    if (!text.includes("="))
+        return text;
     return text.replace(NAME_VALUE_PATTERN, (match, name) => {
         if (!isSecretEnvName(name, classifierOptions))
             return match;

@@ -16,7 +16,7 @@ export async function reapOrphans(options) {
         entries = await readdir(baseDir);
     }
     catch (err) {
-        if (err.code === "ENOENT") {
+        if (hasErrorCode(err, "ENOENT")) {
             return [];
         }
         throw err;
@@ -44,5 +44,8 @@ export async function reapOrphans(options) {
         }
     }));
     return removed;
+}
+function hasErrorCode(error, code) {
+    return typeof error === "object" && error !== null && "code" in error && error.code === code;
 }
 //# sourceMappingURL=orphan-reaper.js.map

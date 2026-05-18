@@ -1,8 +1,13 @@
 import type { ReadOperations } from "@earendil-works/pi-coding-agent";
 import type { IFileSystem } from "just-bash";
-import { detectImageMagic, looksText } from "../fs/detect-content-type.js";
+import { detectImageMagic } from "../fs/detect-content-type.js";
 import { toVirtualPath } from "../fs/sandbox-paths.js";
 import { Redactor } from "../security/redactor.js";
+import {
+  assertSandboxFileExists,
+  readSandboxFile,
+  type SandboxFileContext,
+} from "./file-operations.js";
 
 /**
  * Construction parameters for {@link ReadAdapter}.
@@ -29,41 +34,27 @@ export interface ReadAdapterOptions {
  * sandbox reject with the underlying fs error.
  */
 export class ReadAdapter implements ReadOperations {
-  readonly #fs: IFileSystem;
-  readonly #root: string;
-  readonly #redactor: Redactor;
+  readonly #file: SandboxFileContext;
 
   constructor(options: ReadAdapterOptions) {
-    this.#fs = options.fs;
-    this.#root = options.root;
-    this.#redactor = options.redactor ?? Redactor.noop();
+    this.#file = {
+      fs: options.fs,
+      root: options.root,
+      redactor: options.redactor ?? Redactor.noop(),
+    };
   }
 
   async readFile(absolutePath: string): Promise<Buffer> {
-    const virtualPath = toVirtualPath(this.#root, absolutePath);
-    const bytes = await this.#fs.readFileBuffer(virtualPath);
-    const raw = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    if (this.#redactor.isNoop() || !looksText(bytes)) {
-      return raw;
-    }
-    return this.#redactor.redactBuffer(raw);
+    return readSandboxFile(this.#file, absolutePath);
   }
 
   async access(absolutePath: string): Promise<void> {
-    const virtualPath = toVirtualPath(this.#root, absolutePath);
-    const exists = await this.#fs.exists(virtualPath);
-    if (!exists) {
-      const err = new Error(`ENOENT: no such file or directory, ${absolutePath}`) as Error & {
-        code?: string;
-      };
-      err.code = "ENOENT";
-      throw err;
-    }
+    await assertSandboxFileExists(this.#file, absolutePath);
   }
 
   async detectImageMimeType(absolutePath: string): Promise<string | null> {
-    const virtualPath = toVirtualPath(this.#root, absolutePath);
-    const bytes = await this.#fs.readFileBuffer(virtualPath);
+    const virtualPath = toVirtualPath(this.#file.root, absolutePath);
+    const bytes = await this.#file.fs.readFileBuffer(virtualPath);
     return detectImageMagic(bytes);
   }
 }
