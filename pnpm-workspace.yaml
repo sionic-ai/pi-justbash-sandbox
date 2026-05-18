@@ -1,1 +1,6 @@
 packages: []
+allowBuilds:
+  '@mongodb-js/zstd': false
+  koffi: false
+  node-liblzma: false
+  protobufjs: false
