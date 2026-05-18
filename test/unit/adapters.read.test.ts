@@ -68,7 +68,7 @@ describe("ReadAdapter", () => {
     // Proposal A reinterprets this host path as a virtual path, so the rejection
     // now comes from the sandbox fs reporting a missing file rather than from
     // toVirtualPath() throwing SANDBOX_ESCAPE.
-    await expect(adapter.access(outside)).rejects.toThrow();
+    await expect(adapter.access(outside)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("readFile() rejects for paths outside the sandbox", async () => {
