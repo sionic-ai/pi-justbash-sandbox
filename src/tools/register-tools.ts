@@ -99,9 +99,8 @@ export function registerSandboxTools(
     createEditToolDefinition,
   } = options.factories;
 
-  type RegisterableTool = Parameters<typeof api.registerTool>[0];
-  api.registerTool(createBashToolDefinition(root, { operations: bash }) as RegisterableTool);
-  api.registerTool(createReadToolDefinition(root, { operations: read }) as RegisterableTool);
-  api.registerTool(createWriteToolDefinition(root, { operations: write }) as RegisterableTool);
-  api.registerTool(createEditToolDefinition(root, { operations: edit }) as RegisterableTool);
+  api.registerTool(createBashToolDefinition(root, { operations: bash }));
+  api.registerTool(createReadToolDefinition(root, { operations: read }));
+  api.registerTool(createWriteToolDefinition(root, { operations: write }));
+  api.registerTool(createEditToolDefinition(root, { operations: edit }));
 }
