@@ -1,4 +1,4 @@
-import type { BashOperations } from "@mariozechner/pi-coding-agent";
+import type { BashOperations } from "@earendil-works/pi-coding-agent";
 import { Bash, type Command, type IFileSystem, type NetworkConfig } from "just-bash";
 import { toVirtualPath } from "../fs/sandbox-paths.js";
 import { Redactor } from "../security/redactor.js";

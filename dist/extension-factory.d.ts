@@ -1,4 +1,4 @@
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { ToolFactories } from "./tools/tool-factories.js";
 /**
  * Build a pi-mono `ExtensionFactory` bound to a specific host's tool

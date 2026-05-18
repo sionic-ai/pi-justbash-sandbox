@@ -1,4 +1,4 @@
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { Command, NetworkConfig } from "just-bash";
 import { BashAdapter } from "../adapters/bash-adapter.js";
 import { EditAdapter } from "../adapters/edit-adapter.js";
@@ -24,7 +24,7 @@ export interface RegisterSandboxToolsOptions {
    * Provided by the active entry file (`entry-pi.ts` or
    * `entry-senpi.ts`) so this module carries no hard import of either
    * host package. Only the `ExtensionAPI` type comes from
-   * `@mariozechner/pi-coding-agent` and is erased at runtime.
+   * `@earendil-works/pi-coding-agent` and is erased at runtime.
    */
   readonly factories: ToolFactories;
   /**
@@ -66,7 +66,7 @@ export interface RegisterSandboxToolsOptions {
  * @see ToolFactories
  */
 export function registerSandboxTools(
-  api: ExtensionAPI,
+  api: Pick<ExtensionAPI, "registerTool">,
   options: RegisterSandboxToolsOptions,
 ): void {
   const root = options.session.getRoot();
@@ -99,9 +99,8 @@ export function registerSandboxTools(
     createEditToolDefinition,
   } = options.factories;
 
-  type RegisterableTool = Parameters<typeof api.registerTool>[0];
-  api.registerTool(createBashToolDefinition(root, { operations: bash }) as RegisterableTool);
-  api.registerTool(createReadToolDefinition(root, { operations: read }) as RegisterableTool);
-  api.registerTool(createWriteToolDefinition(root, { operations: write }) as RegisterableTool);
-  api.registerTool(createEditToolDefinition(root, { operations: edit }) as RegisterableTool);
+  api.registerTool(createBashToolDefinition(root, { operations: bash }));
+  api.registerTool(createReadToolDefinition(root, { operations: read }));
+  api.registerTool(createWriteToolDefinition(root, { operations: write }));
+  api.registerTool(createEditToolDefinition(root, { operations: edit }));
 }

@@ -6,7 +6,7 @@ import {
   createEditToolDefinition,
   createReadToolDefinition,
   createWriteToolDefinition,
-} from "@mariozechner/pi-coding-agent";
+} from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SandboxSession } from "../../src/session/sandbox-session.js";
 import { registerSandboxTools } from "../../src/tools/register-tools.js";
@@ -50,8 +50,7 @@ describe("registerSandboxTools", () => {
     const { api, registered } = createFakeApi();
 
     // when
-    // biome-ignore lint/suspicious/noExplicitAny: narrow fake API for test only.
-    registerSandboxTools(api as any, { session, factories });
+    registerSandboxTools(api, { session, factories });
 
     // then
     const names = registered.map((t) => t.name).sort();
@@ -65,8 +64,7 @@ describe("registerSandboxTools", () => {
     const { api, registered } = createFakeApi();
 
     // when
-    // biome-ignore lint/suspicious/noExplicitAny: narrow fake API for test only.
-    registerSandboxTools(api as any, { session, factories });
+    registerSandboxTools(api, { session, factories });
 
     // then — every registered tool definition points at the sandbox root
     expect(registered.length).toBe(4);

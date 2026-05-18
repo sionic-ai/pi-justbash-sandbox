@@ -154,13 +154,13 @@ cannot block the extension from loading.
 
 ### Current Status: pi Only
 
-The extension is currently deployed for `@mariozechner/pi-coding-agent` only
+The extension is currently deployed for `@earendil-works/pi-coding-agent` only
 (the canonical pi-mono host). senpi is not yet supported in a single package due
 to pi-mono's extension loader design.
 
 ### Why senpi Is Blocked
 
-**pi-mono's extension loader behavior** (as of v0.67.68+):
+**pi-mono's extension loader behavior** (as of v0.75.1+):
 - Reads `package.json#pi.extensions` array
 - Attempts to load each extension in sequence
 - On load failure, **adds entry to diagnostics with `type: "error"`**
@@ -173,7 +173,7 @@ graceful fallback for optional multi-host scenarios.
 - jiti (the module loader used by pi-mono) intercepts static imports via
   `VIRTUAL_MODULES` aliases
 - Dynamic imports bypass `VIRTUAL_MODULES` and use Node's native resolver
-- pi's `VIRTUAL_MODULES` binds `@mariozechner/pi-coding-agent` but not the senpi
+- pi's `VIRTUAL_MODULES` binds `@earendil-works/pi-coding-agent` but not the senpi
   package name
 - Attempting a 2-entry strategy (one for each host) results in the senpi
   entry failing module resolution in pi environments, triggering process exit

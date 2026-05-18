@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { WriteOperations } from "@mariozechner/pi-coding-agent";
+import type { WriteOperations } from "@earendil-works/pi-coding-agent";
 import type { IFileSystem } from "just-bash";
 import { toVirtualPath } from "../fs/sandbox-paths.js";
 import { Redactor } from "../security/redactor.js";

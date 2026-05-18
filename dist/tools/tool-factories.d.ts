@@ -1,3 +1,4 @@
+import type { createBashToolDefinition, createEditToolDefinition, createReadToolDefinition, createWriteToolDefinition } from "@earendil-works/pi-coding-agent";
 /**
  * Shape of the four tool-definition factory functions this extension
  * needs to bind sandboxed `bash`/`read`/`write`/`edit` tools.
@@ -12,9 +13,9 @@
  * `register-tools.js` contains no import of host-specific modules.
  */
 export interface ToolFactories {
-    readonly createBashToolDefinition: (...args: any[]) => unknown;
-    readonly createReadToolDefinition: (...args: any[]) => unknown;
-    readonly createWriteToolDefinition: (...args: any[]) => unknown;
-    readonly createEditToolDefinition: (...args: any[]) => unknown;
+    readonly createBashToolDefinition: typeof createBashToolDefinition;
+    readonly createReadToolDefinition: typeof createReadToolDefinition;
+    readonly createWriteToolDefinition: typeof createWriteToolDefinition;
+    readonly createEditToolDefinition: typeof createEditToolDefinition;
 }
 //# sourceMappingURL=tool-factories.d.ts.map

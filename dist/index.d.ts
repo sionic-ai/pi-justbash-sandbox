@@ -11,7 +11,7 @@
  * `DefaultResourceLoader`) keep working:
  *
  * ```ts
- * import { DefaultResourceLoader } from "@mariozechner/pi-coding-agent";
+ * import { DefaultResourceLoader } from "@earendil-works/pi-coding-agent";
  * import justbashSandbox from "@sionic-ai/pi-justbash-sandbox";
  *
  * const resourceLoader = new DefaultResourceLoader({
