@@ -6,7 +6,7 @@ integrate against, not a hard-coded requirement.
 
 ## 1. Scope of this project (MVP)
 
-Build an npm-installable extension for pi-mono (`@mariozechner/pi-coding-agent`)
+Build an npm-installable extension for pi-mono (`@earendil-works/pi-coding-agent`)
 that — when loaded — replaces the default filesystem-touching tools with a
 sandbox backed by `just-bash`.
 
@@ -45,7 +45,7 @@ Source inspected: `badlogic/pi-mono@main`,
 Extensions export a default factory:
 
 ```ts
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 export default function (pi: ExtensionAPI) { /* ... */ }
 ```
 
@@ -76,7 +76,7 @@ listed explicitly in `settings.json` `extensions` / `packages` arrays
 ### 2.3 Factories we reuse from pi-coding-agent
 
 Public exports (confirmed in `src/core/tools/index.ts` and re-exported via
-`@mariozechner/pi-coding-agent` package `exports."."`):
+`@earendil-works/pi-coding-agent` package `exports."."`):
 
 - `createBashTool(cwd, { operations })`, `createBashToolDefinition(...)`
 - `createReadTool(cwd, { operations })`, `createReadToolDefinition(...)`

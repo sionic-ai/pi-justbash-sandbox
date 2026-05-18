@@ -1,4 +1,4 @@
-import type { EditOperations } from "@mariozechner/pi-coding-agent";
+import type { EditOperations } from "@earendil-works/pi-coding-agent";
 import type { IFileSystem } from "just-bash";
 import { Redactor } from "../security/redactor.js";
 import {

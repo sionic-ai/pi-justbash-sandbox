@@ -1,4 +1,4 @@
-import type { createBashToolDefinition, createEditToolDefinition, createReadToolDefinition, createWriteToolDefinition } from "@mariozechner/pi-coding-agent";
+import type { createBashToolDefinition, createEditToolDefinition, createReadToolDefinition, createWriteToolDefinition } from "@earendil-works/pi-coding-agent";
 /**
  * Shape of the four tool-definition factory functions this extension
  * needs to bind sandboxed `bash`/`read`/`write`/`edit` tools.

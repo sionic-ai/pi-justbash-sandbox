@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ExtensionAPI, ExtensionContext } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { Command, NetworkConfig } from "just-bash";
 import { createHostBinaryBridges } from "./adapters/host-binary-bridge.js";
 import { installSandboxLifecycle } from "./lifecycle/install-lifecycle.js";

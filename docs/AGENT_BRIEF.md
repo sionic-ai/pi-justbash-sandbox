@@ -38,7 +38,7 @@ first.** It contains verified facts about the upstream APIs (`pi-mono`,
 - **Do not invoke `pi` binaries or network services from tests.** All tests
   run hermetically in Node (or Bun) with the extension loaded via
   `DefaultResourceLoader({ extensionFactories: [...] })` from
-  `@mariozechner/pi-coding-agent`.
+  `@earendil-works/pi-coding-agent`.
 
 ## 2. Repository layout (target)
 
@@ -194,8 +194,8 @@ Required scripts (use these exact names):
 ```
 
 Runtime deps:
-- `just-bash` (pin `^2.14.2` at first; document in README if bumped).
-- `@mariozechner/pi-coding-agent` — pin a recent version (0.67.68+) in
+- `just-bash` (pin `^3.0.1` at first; document in README if bumped).
+- `@earendil-works/pi-coding-agent` — pin a recent version (0.75.1+) in
   peerDependencies. Declare both `dependencies` entry (for local dev) and
   peerDependencies entry.
 
@@ -203,7 +203,7 @@ Dev deps must include: `@biomejs/biome`, `@typescript/native-preview` (tsgo),
 `typescript` (latest stable, used only for editor language service),
 `vitest`, `@vitest/coverage-v8`, `@types/node`.
 
-`engines`: `{ "node": ">=20.11", "pnpm": ">=9", "bun": ">=1.1" }`.
+`engines`: `{ "node": ">=22.19.0", "pnpm": ">=9", "bun": ">=1.1" }`.
 
 Publish settings: `type: "module"`, ESM only, `exports` map with
 `import`/`types`, `files: ["dist"]`, `publishConfig.access: "public"`.

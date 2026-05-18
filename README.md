@@ -1,7 +1,7 @@
 # @sionic-ai/pi-justbash-sandbox
 
 Sandboxed `bash`, `read`, `write`, and `edit` tools for
-[`@mariozechner/pi-coding-agent`](https://www.npmjs.com/package/@mariozechner/pi-coding-agent)
+[`@earendil-works/pi-coding-agent`](https://www.npmjs.com/package/@earendil-works/pi-coding-agent)
 ([`badlogic/pi-mono`](https://github.com/badlogic/pi-mono)) backed by
 [`just-bash`](https://github.com/vercel-labs/just-bash).
 
@@ -37,10 +37,10 @@ ever involved.
 
 Prerequisites:
 
-- `pi` (aka `@mariozechner/pi-coding-agent`) **>= 0.67.68** installed
+- `pi` (aka `@earendil-works/pi-coding-agent`) **>= 0.75.1** installed
   and on your `PATH`. See [badlogic/pi-mono](https://github.com/badlogic/pi-mono)
-  for install instructions. pi supplies `@mariozechner/pi-coding-agent`,
-  `@mariozechner/pi-agent-core`, and `@sinclair/typebox` at runtime, so
+  for install instructions. pi supplies `@earendil-works/pi-coding-agent`,
+  `@earendil-works/pi-agent-core`, and `@sinclair/typebox` at runtime, so
   consumers do not need to install those separately.
 
 ### Option A — Install via `pi install`
@@ -94,7 +94,7 @@ When you embed pi inside your own Node or Bun program, import the
 default factory directly from the cloned repo (no registry lookup):
 
 ```ts
-import { DefaultResourceLoader } from "@mariozechner/pi-coding-agent";
+import { DefaultResourceLoader } from "@earendil-works/pi-coding-agent";
 import justbashSandbox from "./vendor/pi-justbash-sandbox/dist/index.js";
 
 const resourceLoader = new DefaultResourceLoader({

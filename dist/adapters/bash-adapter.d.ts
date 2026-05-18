@@ -1,4 +1,4 @@
-import type { BashOperations } from "@mariozechner/pi-coding-agent";
+import type { BashOperations } from "@earendil-works/pi-coding-agent";
 import { type Command, type IFileSystem, type NetworkConfig } from "just-bash";
 import { Redactor } from "../security/redactor.js";
 import { type SecretEnvClassifierOptions } from "../security/secret-env.js";

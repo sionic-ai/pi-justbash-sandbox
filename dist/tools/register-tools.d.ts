@@ -1,4 +1,4 @@
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { Command, NetworkConfig } from "just-bash";
 import { Redactor } from "../security/redactor.js";
 import type { SecretEnvClassifierOptions } from "../security/secret-env.js";
@@ -18,7 +18,7 @@ export interface RegisterSandboxToolsOptions {
      * Provided by the active entry file (`entry-pi.ts` or
      * `entry-senpi.ts`) so this module carries no hard import of either
      * host package. Only the `ExtensionAPI` type comes from
-     * `@mariozechner/pi-coding-agent` and is erased at runtime.
+     * `@earendil-works/pi-coding-agent` and is erased at runtime.
      */
     readonly factories: ToolFactories;
     /**
@@ -58,5 +58,5 @@ export interface RegisterSandboxToolsOptions {
  *
  * @see ToolFactories
  */
-export declare function registerSandboxTools(api: ExtensionAPI, options: RegisterSandboxToolsOptions): void;
+export declare function registerSandboxTools(api: Pick<ExtensionAPI, "registerTool">, options: RegisterSandboxToolsOptions): void;
 //# sourceMappingURL=register-tools.d.ts.map

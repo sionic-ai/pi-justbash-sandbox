@@ -3,7 +3,7 @@ import type {
   createEditToolDefinition,
   createReadToolDefinition,
   createWriteToolDefinition,
-} from "@mariozechner/pi-coding-agent";
+} from "@earendil-works/pi-coding-agent";
 
 /**
  * Shape of the four tool-definition factory functions this extension
