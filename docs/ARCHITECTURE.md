@@ -21,10 +21,6 @@ pi-mono session
         │     ├─► WriteAdapter       (src/adapters/write-adapter.ts)
         │     └─► EditAdapter        (src/adapters/edit-adapter.ts)
         │
-        ├─► grep defense-in-depth    (src/tools/disable-grep.ts)
-        │     ├─► replacement tool (execute() throws sandbox notice)
-        │     └─► tool_call blocker ({ block: true, reason })
-        │
         ├─► Lifecycle                 (src/lifecycle/install-lifecycle.ts)
         │     ├─ session_start        -> registry.acquire + register tools
         │     ├─ session_shutdown     -> registry.release
@@ -67,7 +63,8 @@ translates the host-absolute path pi hands it into this virtual path via
 
 ```
 toVirtualPath(root, `${root}/sub/dir`) === "/sub/dir"
-toVirtualPath(root, "/outside")        // throws SANDBOX_ESCAPE
+toVirtualPath(root, "relative")        // throws SANDBOX_ESCAPE
+toVirtualPath(root, "/outside")        // already-virtual path, resolved under ReadWriteFs root
 ```
 
 Because all four adapters go through the same `ReadWriteFs` instance,
@@ -116,19 +113,13 @@ The returned handle's `reapAllSessions()` is wired into
 `SIGINT`/`SIGTERM`/`SIGHUP` handlers so the process drains the registry
 before re-raising the signal and exiting.
 
-## 6. grep disablement
+## 6. grep policy
 
-Two independent stages, both living in `src/tools/disable-grep.ts`:
-
-- **Replacement tool**: `buildDisableGrepTool()` returns a
-  `ToolDefinition` called `grep` whose `execute()` throws a sandbox
-  notice. pi-mono's first-registration-wins rule makes this tool
-  shadow the built-in grep as soon as the extension loads.
-- **`tool_call` blocker**: `buildGrepToolCallBlocker()` returns an
-  `ExtensionHandler` that returns `{ block: true, reason }` when
-  `event.toolName === "grep"` and `undefined` otherwise. This catches
-  any grep registration that won the race against our replacement — a
-  safety net for the case where another extension also registers grep.
+This extension does not register a standalone `grep` tool. File-content
+search should run through the sandboxed `bash` tool, e.g. `grep pattern
+file`, so it executes inside `just-bash` with the session's `ReadWriteFs`
+root and redaction pipeline. The legacy standalone grep stub was removed
+when sandboxed `bash grep` became the supported path.
 
 ## 7. Orphan reaper
 
@@ -146,9 +137,8 @@ cannot block the extension from loading.
   cwd. See the last table in `docs/RESEARCH.md` for the decision.
 - `storm` / `storm-lint` custom commands — live in a separate Sionic
   repo.
-- Network allow-list policy — the extension does not currently plumb
-  `just-bash`'s `NetworkConfig`, so `Bash` runs with network disabled by
-  default. A future `--sandbox-allow-network` flag will re-enable it.
+- Network allow-list policy is plumbed through `--sandbox-network-allowed-urls`;
+  with no allow-list, sandboxed `curl`/HTML fetching remains denied by default.
 
 ## Multi-Host Compatibility & senpi Limitations
 
