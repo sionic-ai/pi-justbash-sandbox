@@ -12,7 +12,7 @@ concurrency:
 jobs:
   verify:
     name: ${{ matrix.pkg }} / ${{ matrix.runner }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner == 'ubuntu-latest' && (vars.CI_RUNNER || 'sionic-onprem') || matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
